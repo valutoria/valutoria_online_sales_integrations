@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <!-- Collection Button in action menu -->
+        <record id="model_shopify_collection_export_update" model="ir.actions.server">
+            <field name="name">Export/Update Collection in Shopify</field>
+            <field name="model_id" ref="valutoria_online_sales_integrations.model_shopify_collection_ts"/>
+            <field name="binding_model_id" ref="valutoria_online_sales_integrations.model_shopify_collection_ts"/>
+            <field name="state">code</field>
+            <field name="code">
+                records.export_update_collection_to_shopify_ts()
+            </field>
+        </record>
+
+        <record id="shopify_collection_ts_form_view" model="ir.ui.view">
+            <field name="name">shopify_collection_ts_form_view</field>
+            <field name="model">shopify.collection.ts</field>
+            <field name="arch" type="xml">
+                <form string="Shopify Collection">
+                    <header>
+                        <button name="sync_automate_collection_product" type="object" string="Sync Products" class="oe_highlight"
+                                invisible="collection_type != 'automated' or shopify_collection_id in [False, None]"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_button_box" name="button_box">
+                            <button type="object" name="open_collection_in_shopify" class="oe_stat_button" icon='fa-eye' string="Show in Marketplace" invisible="not shopify_collection_id"/>
+                            <button name="action_collection_products" type="object" icon="fa-product-hunt" class="oe_stat_button" invisible="product_count &lt;= 0">
+                                <field string="Products" name="product_count" widget="statinfo"/>
+                            </button>
+                            <button class="oe_stat_button o_stat_text o_value text-danger" name="shopify_published" type="object" icon="fa-globe" string="Unpublished"
+                                    confirm="Are you sure you want to publish Collection to Online Store? This action directly reflect on Shopify."
+                                    invisible="not exported_in_shopify or is_available_in_website">
+                            </button>
+                            <button class="oe_stat_button o_stat_text o_value text-success" name="shopify_published"
+                                    confirm="Are you sure you want to unpublish Collection from Online Store? This action directly reflect on Shopify."
+                                    type="object" icon="fa-globe" string="Published" invisible="not exported_in_shopify or not is_available_in_website">
+                            </button>
+                        </div>
+                        <field name="image" widget="image" class="oe_avatar"/>
+                        <div class="oe_title">
+                            <label class="oe_edit_only" for="name" string="Collection Name"/>
+                            <h1>
+                                <field name="name" placeholder="Collection Name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="mk_instance_id" required="1" domain="[('state','=','confirmed'),('marketplace','=','shopify')]"/>
+                                <field name="collection_type" readonly="shopify_collection_id" required="1"/>
+                                <field name="shopify_collection_id" readonly="1"/>
+                                <field name="condition_type" string="Products must match:" widget="radio" invisible="collection_type != 'automated'"/>
+                                <field name="collection_type" invisible="1"/>
+                                <field name="exported_in_shopify" invisible="1"/>
+                                <field name="is_available_in_website" invisible="1"/>
+                            </group>
+                            <group>
+                                <field name="shopify_update_date" readonly="1"/>
+                                <field name="shopify_publish_date" readonly="1"/>
+                                <field name="mk_listing_ids" invisible="1"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Description">
+                                <field name="description"/>
+                            </page>
+                            <page string="Conditions" invisible="collection_type != 'automated'">
+                                <field name="collection_condition_ids">
+                                    <list editable="bottom">
+                                        <field name="column" column_invisible="True"/>
+                                        <field name="column_id" required="1" options="{'no_create': True, 'no_open': True, 'no_create_edit': True}"/>
+                                        <field name="relation" required="1"/>
+                                        <field name="condition" readonly="column == 'variant_compare_at_price' and relation in ['is_set', 'is_not_set']"
+                                               required="column == 'variant_compare_at_price' and relation not in ['is_set', 'is_not_set'] or column != 'variant_compare_at_price'"/>
+                                        <button name="action_redirect_product_taxonomy" string="Find Product Category ID" type="object" icon="fa-question-circle"
+                                                class="pull-left" invisible="column != 'product_taxonomy_node_id'" help="Find Product Category ID and put it in Condition field."/>
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Products" invisible="collection_type == 'automated'">
+                                <field name="mk_listing_ids" domain="[('is_listed','=',True),('mk_instance_id','=',mk_instance_id)]" options="{'no_create': True}">
+                                    <list>
+                                        <field name="name"/>
+                                        <field name="product_tmpl_id"/>
+                                        <field name="mk_instance_id"/>
+                                        <field name="number_of_variants_in_mk"/>
+                                        <field name="is_listed" readonly="1"/>
+<!--                                        <field name="shopify_published_scope" readonly="1"/>-->
+                                    </list>
+                                </field>
+                            </page>
+                            <page string="Configuration">
+                                <group>
+                                    <group>
+                                        <field name="handle"/>
+                                        <field name="template_suffix"/>
+                                    </group>
+                                    <group>
+                                        <field name="published_scope"/>
+                                        <field name="sort_order"/>
+                                    </group>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="shopify_collection_ts_tree_view" model="ir.ui.view">
+            <field name="name">shopify_collection_ts_tree_view</field>
+            <field name="model">shopify.collection.ts</field>
+            <field name="arch" type="xml">
+                <list string="Shopify Collection">
+                    <header>
+                        <button name="%(valutoria_online_sales_integrations.model_shopify_collection_export_update)d" icon="fa-edit" type="action" string="Export/Update to Marketplace"
+                                confirm="Are you sure you want to Export/update selected collection(s)?"/>
+                    </header>
+                    <field name="name"/>
+                    <field name="published_scope"/>
+                    <field name="mk_instance_id" readonly="1"/>
+                    <field name="sort_order"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_shopify_automated_collection_ts" model="ir.actions.act_window">
+            <field name="name">Automated Collection</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">shopify.collection.ts</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('collection_type', '=', 'automated')]</field>
+            <field name="context">{'default_collection_type': 'automated'}</field>
+            <field name="help" type="html">
+                <p>
+                </p>
+            </field>
+        </record>
+
+        <record id="action_shopify_manual_collection_ts" model="ir.actions.act_window">
+            <field name="name">Manual Collection</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">shopify.collection.ts</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('collection_type','=','manual')]</field>
+            <field name="context">{'default_collection_type':'manual'}</field>
+            <field name="help" type="html">
+                <p>
+                </p>
+            </field>
+        </record>
+
+        <record id="action_shopify_automated_collection_dashboard_ts" model="ir.actions.act_window">
+            <field name="name">Collection</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">shopify.collection.ts</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('mk_instance_id','=',active_id)]</field>
+            <field name="help" type="html">
+                <p>
+                </p>
+            </field>
+        </record>
+    </data>
+</odoo>

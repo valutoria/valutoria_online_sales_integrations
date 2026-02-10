@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="shopify_collection_column_title" model="shopify.collection.condition.column.ts">
+            <field name="name">Product Title</field>
+            <field name="shopify_name">title</field>
+        </record>
+
+        <record id="shopify_collection_column_type" model="shopify.collection.condition.column.ts">
+            <field name="name">Product Type</field>
+            <field name="shopify_name">type</field>
+        </record>
+
+        <record id="shopify_collection_column_vendor" model="shopify.collection.condition.column.ts">
+            <field name="name">Product Vendor</field>
+            <field name="shopify_name">vendor</field>
+        </record>
+
+        <record id="shopify_collection_column_variant_title" model="shopify.collection.condition.column.ts">
+            <field name="name">Variant Title</field>
+            <field name="shopify_name">variant_title</field>
+        </record>
+
+        <record id="shopify_collection_column_variant_compare_at_price" model="shopify.collection.condition.column.ts">
+            <field name="name">Compare at Price</field>
+            <field name="shopify_name">variant_compare_at_price</field>
+        </record>
+
+        <record id="shopify_collection_column_variant_weight" model="shopify.collection.condition.column.ts">
+            <field name="name">Weight</field>
+            <field name="shopify_name">variant_weight</field>
+        </record>
+
+        <record id="shopify_collection_column_variant_inventory" model="shopify.collection.condition.column.ts">
+            <field name="name">Inventory Stock</field>
+            <field name="shopify_name">variant_inventory</field>
+        </record>
+
+        <record id="shopify_collection_column_variant_price" model="shopify.collection.condition.column.ts">
+            <field name="name">Price</field>
+            <field name="shopify_name">variant_price</field>
+        </record>
+
+        <record id="shopify_collection_column_product_taxonomy_node_id" model="shopify.collection.condition.column.ts">
+            <field name="name">Product Category</field>
+            <field name="shopify_name">product_taxonomy_node_id</field>
+        </record>
+
+        <record id="shopify_collection_column_tag" model="shopify.collection.condition.column.ts">
+            <field name="name">Tag</field>
+            <field name="shopify_name">tag</field>
+        </record>
+    </data>
+</odoo>

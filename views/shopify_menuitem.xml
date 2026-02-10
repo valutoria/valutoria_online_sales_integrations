@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <menuitem name="Shopify" id="menu_shopify" parent="valutoria_online_sales_integrations.menu_marketplace" sequence="42" groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations">
+            <menuitem id="menu_shopify_fraud_orders" name="Fraud Orders" sequence="13" action="action_marketplace_fraud_orders"/>
+            <menuitem id="menu_shopify_product_tags" name="Tags" sequence="15" action="action_shopify_tags"/>
+
+            <menuitem id="menu_shopify_product_collections" name="Collections" sequence="20">
+                <menuitem id="menu_shopify_product_automated_collections" name="Automated Collections" sequence="20" action="action_shopify_automated_collection_ts"/>
+                <menuitem id="menu_shopify_product_manual_collections" name="Manual Collections" sequence="20" action="action_shopify_manual_collection_ts"/>
+            </menuitem>
+
+            <!-- Configuration -->
+            <menuitem id="menu_shopify_configuration" name="Configuration" sequence="100" groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations_manager">
+                <menuitem id="menu_shopify_location" name="Locations" sequence="10" action="action_shopify_location" groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations_manager"/>
+                <menuitem id="menu_shopify_payment_gateway" name="Payment Gateways" sequence="15" action="action_shopify_payment_gateway"
+                          groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations_manager"/>
+            </menuitem>
+
+            <!--  Payout-->
+            <menuitem id="menu_shopify_payout" name="Payout" sequence="20">
+                <menuitem id="menu_shopify_payout_report" name="Payout Report" sequence="20" action="action_shopify_payout"/>
+            </menuitem>
+
+            <!--Shopify Category-->
+             <menuitem id="menu_shopify_product_categories" name="Categories" sequence="16" action="action_shopify_product_categories"/>
+
+            <!--Shopify Product Type-->
+            <menuitem id="menu_shopify_product_types" name="Product Types" sequence="17" action="action_shopify_product_type"/>
+
+            <!--Shopify Sales Channels-->
+            <menuitem id="menu_shopify_sales_channels" name="Sales Channels" sequence="18" action="action_shopify_sales_channels"/>
+        </menuitem>
+    </data>
+</odoo>
+

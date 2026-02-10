@@ -1,0 +1,195 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="marketplace_sale_order_form_view" model="ir.ui.view">
+        <field name="name">marketplace.sale.order.form.view</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Marketplace Detail" invisible="not mk_instance_id">
+                    <group name="main_group">
+                        <group name="sub_group1">
+                            <field name="mk_instance_id" readonly="1"/>
+                            <field name="mk_id" readonly="1"/>
+                            <field name="shopify_financial_status" readonly="1" invisible="marketplace != 'shopify'"/>
+                            <field name="fulfillment_status" readonly="1" invisible="marketplace != 'shopify'"/>
+                            <field name="shopify_payment_gateway_id" readonly="1" invisible="marketplace != 'shopify'"/>
+                        </group>
+                        <group name="sub_group2">
+                            <field name="mk_order_number" readonly="1"/>
+                            <field name="shopify_order_source_name" readonly="1" invisible="marketplace != 'shopify'"/>
+                            <field name="shopify_checkout_id" readonly="1" invisible="marketplace != 'shopify'"/>
+                            <field name="is_pickup" readonly="1" invisible="marketplace != 'shopify'"/>
+                            <field name="shopify_force_refund" invisible="1"/>
+                            <field name="canceled_in_marketplace" readonly="1" invisible="1"/>
+                            <field name="marketplace" invisible="1"/>
+                        </group>
+                    </group>
+                    <label for="fraud_analysis_ids" string="Fraud Analysis" readonly="1" invisible="fraud_analysis_ids in ['',[], False] or marketplace != 'shopify'"/>
+                    <field name="fraud_analysis_ids" widget="one2many" readonly="1" invisible="fraud_analysis_ids in ['',[], False] or marketplace != 'shopify'">
+                        <list>
+                            <field name="message"/>
+                            <field name="recommendation"/>
+                            <field name="risk_level"/>
+                            <field name="risk_source"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="after">
+                <field name="mk_id" optional="hide"/>
+                <field name="shopify_discount_amount" optional="hide"/>
+            </xpath>
+            <div name="button_box" position="inside">
+                <button type="object" name="open_sale_order_in_marketplace" class="oe_stat_button" icon='fa-eye' string="Show in Marketplace" invisible="not mk_id"/>
+            </div>
+            <field name="show_update_fpos" position="after">
+                <field name="order_workflow_id" options="{'no_create': True}" readonly="1" invisible="not mk_instance_id"/>
+            </field>
+            <xpath expr="//button[@name='action_view_invoice']" position="before">
+                <button type="object" name="action_view_stock_moves_ts" class="oe_stat_button" invisible="not stock_moves_count" icon="fa-truck" groups="base.group_user">
+                    <field name="stock_moves_count" widget="statinfo"/>
+                </button>
+            </xpath>
+            <button name="action_cancel" position="before">
+                <button type="action" name="%(valutoria_online_sales_integrations.act_stock_return_picking_ts)d" context="{'default_sale_order_id':id}"
+                        string="Return" invisible="not stock_moves_count" groups="base.group_user">
+                </button>
+            </button>
+            <button name="action_cancel" position="after">
+                <field name="shopify_financial_status" invisible="1"/>
+                <field name="shopify_force_refund" invisible="1"/>
+                <field name="show_mark_as_paid_button" invisible="1"/>
+                <button name="cancel_in_shopify" string="Cancel In Shopify" type="object" icon="fa-close" class="oe_highlight"
+                        invisible="state != 'cancel' or canceled_in_marketplace or not mk_instance_id or marketplace != 'shopify' or fulfillment_status == 'fulfilled' "/>
+                <button name="process_shopify_order_payment_status" string="Mark Order as Paid" type="object" icon="fa-check-circle" class="oe_highlight"
+                        confirm="Are you sure you want to mark order as paid in Shopify? This action directly reflect on Shopify."
+                        invisible=" not show_mark_as_paid_button or state != 'sale' or not mk_instance_id or marketplace != 'shopify' or shopify_financial_status in ('PAID', 'REFUNDED', 'PARTIALLY_REFUNDED', 'VOIDED')"/>
+            </button>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <div name="marketplace" class="badge rounded-pill float-end fs-6 text-white"
+                     style="background-color: #95BF46; font-size: 1.08333333rem !important; border: 1px solid #95BF46 !important;"
+                     invisible="marketplace != 'shopify'"><field name="marketplace" style="margin-bottom: auto;"/>
+                </div>
+            </xpath>
+            <field name="payment_term_id" position="after">
+                <field name="shopify_fraud_analysis_status" decoration-success="shopify_fraud_analysis_status == 'accept'" decoration-danger="shopify_fraud_analysis_status == 'investigate'"
+                       invisible="marketplace != 'shopify'" style="font-weight:bold;" groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="marketplace_sale_order_tree_view" model="ir.ui.view">
+        <field name="name">marketplace.sale.order.list.view</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list class="o_sale_order" string="Sales Orders" sample="1" decoration-muted="state == 'cancel'">
+                <header>
+                    <button name="%(sale.action_view_sale_advance_payment_inv)d" type="action" string="Create Invoices" class="btn-secondary"/>
+                </header>
+                <field name="message_needaction" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name" string="Number" readonly="1" decoration-bf="1"/>
+                <field name="date_order" widget="date" optional="show" readonly="state in ['cancel', 'sale']"/>
+                <field name="commitment_date" optional="hide"/>
+                <field name="expected_date" optional="hide"/>
+                <field name="partner_id" readonly="1"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="team_id" optional="hide"/>
+                <field name="company_id" groups="!base.group_multi_company" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show" readonly="1"/>
+                <field name="amount_untaxed" sum="Total Tax Excluded" widget="monetary" optional="hide"/>
+                <field name="amount_tax" sum="Tax Total" widget="monetary" optional="hide"/>
+                <field name="amount_total" sum="Total Tax Included" widget="monetary" decoration-bf="1" decoration-info="invoice_status == 'to invoice'" optional="show"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide"/>
+                <field name="state" decoration-success="state == 'sale'" decoration-info="state == 'draft'" decoration-primary="state == 'sent'" widget="badge" optional="hide"/>
+                <field name="invoice_status" decoration-success="invoice_status == 'invoiced'" decoration-info="invoice_status == 'to invoice'"
+                       decoration-warning="invoice_status == 'upselling'" widget="badge" optional="show"/>
+                <field name="amount_to_invoice" optional="hide"/>
+                <field name="client_order_ref" optional="hide"/>
+                <field name="validity_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="marketplace_view_sales_order_filter" model="ir.ui.view">
+        <field name="name">marketplace.sale.order.list.select</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="mk_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_marketplace_quotation" model="ir.actions.act_window">
+        <field name="name">Quotations</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="context">{'search_default_draft': 1}</field>
+        <field name="domain">[('mk_id','!=',False)]</field>
+        <field name="search_view_id" ref="sale.sale_order_view_search_inherit_quotation"/>
+    </record>
+
+    <record id="action_marketplace_orders" model="ir.actions.act_window">
+        <field name="name">Sales Orders</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="sale.sale_order_view_search_inherit_sale"/>
+        <field name="context">{}</field>
+        <field name="domain">[('mk_id', '!=', False), ('state', 'not in', ('draft', 'sent', 'cancel'))]</field>
+    </record>
+
+    <record id="action_marketplace_orders_kanban" model="ir.actions.act_window">
+        <field name="name">Marketplace Sale Orders</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="marketplace_sale_order_tree_view"/>
+        <field name="domain">[('mk_instance_id', '=', active_id)]</field>
+    </record>
+
+    <record id="action_marketplace_invoice" model="ir.actions.act_window">
+        <field name="name">Invoices</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="account.view_out_invoice_tree"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+        <field name="domain">[('move_type', '=', 'out_invoice'), ('mk_instance_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_invoice'}</field>
+    </record>
+
+    <record id="action_marketplace_credit_notes" model="ir.actions.act_window">
+        <field name="name">Credit Notes</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="account.view_out_credit_note_tree"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+        <field name="domain">[('move_type', '=', 'out_refund'), ('mk_instance_id', '!=', False)]</field>
+        <field name="context">{'default_move_type': 'out_refund'}</field>
+    </record>
+
+    <record id="action_marketplace_customer" model="ir.actions.act_window">
+        <field name="name">Customers</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_id" ref="base.view_partner_tree"/>
+        <field name="domain">[('mk_instance_ids', '!=', False)]</field>
+        <field name="context">{}</field>
+    </record>
+
+    <record id="action_marketplace_fraud_orders" model="ir.actions.act_window">
+        <field name="name">Fraud Orders</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph,activity</field>
+        <field name="search_view_id" ref="sale.sale_order_view_search_inherit_sale"/>
+        <field name="context">{}</field>
+        <field name="domain">[('marketplace', '=', 'shopify'), ('is_fraud_order', '=', True)]</field>
+    </record>
+
+</odoo>

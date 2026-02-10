@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="view_picking_form_inherit_valutoria_online_sales_integrations" model="ir.ui.view">
+            <field name="name">stock.picking.form.inherit.base.marketplace</field>
+            <field name="model">stock.picking</field>
+            <field name="inherit_id" ref="stock.view_picking_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//button[@name='action_cancel']" position="after">
+                    <button name="update_order_status_to_marketplace" string=" Update in Marketplace" class="btn-primary" groups="valutoria_online_sales_integrations.group_valutoria_online_sales_integrations"
+                            invisible="not mk_instance_id or is_fbm_order or updated_in_marketplace or is_marketplace_exception or state != 'done' or cancel_in_marketplace or picking_type_code != 'outgoing'"
+                            type="object" icon="fa-truck" confirm="This will update order in Marketplace. Do you want to proceed?"/>
+                </xpath>
+                <xpath expr="//header" position="after">
+                    <field name="is_marketplace_exception" invisible="1"/>
+                    <field name="updated_in_marketplace" invisible="1"/>
+                    <field name="mk_instance_id" invisible="1"/>
+                    <field name="is_fbm_order" invisible="1"/>
+                    <field name="cancel_in_marketplace" invisible="1"/>
+                    <div class="alert alert-danger row" role="alert" style="margin-bottom:0;" invisible="not is_marketplace_exception">
+                        <field name="exception_message" readonly="1"/>
+                        <strong>
+                            <button name="do_marked_as_updated_in_odoo" type="object" class="btn-link" icon="fa-check" string="Marked as Updated in Odoo"/>
+                            <button name="update_order_status_to_marketplace" type="object" class="btn-link" icon="fa-repeat" string="Retry"/>
+                        </strong>
+                    </div>
+                    <div class="alert alert-success mb-0" role="alert" invisible="not updated_in_marketplace">
+                        <strong>
+                            Order has been successfully updated/fulfilled in marketplace.
+                        </strong>
+                    </div>
+                    <div class="alert alert-success mb-0" role="alert" invisible="not cancel_in_marketplace">
+                        <strong>
+                            The order has already been canceled on the marketplace.
+                        </strong>
+                    </div>
+                </xpath>
+                <xpath expr="//div[@name='button_box']" position="after">
+                    <div name="marketplace" class="badge rounded-pill float-end fs-6 text-white"
+                         style="background-color: #95BF46; font-size: 1.08333333rem !important; border: 1px solid #95BF46 !important;"
+                         invisible="marketplace != 'shopify'"><field name="marketplace" style="margin-bottom: auto;"/>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="action_marketplace_shipment_kanban" model="ir.actions.act_window">
+            <field name="name">Marketplace Shipments</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('mk_instance_id', '=', active_id)]</field>
+        </record>
+
+        <record id="action_shopify_delivery_dashboard" model="ir.actions.act_window">
+            <field name="name">Shopify Delivery Orders</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">stock.picking</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('mk_instance_id','=',active_id)]</field>
+        </record>
+    </data>
+</odoo>

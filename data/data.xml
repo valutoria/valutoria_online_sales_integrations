@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="marketplace_adjustment_product" model="product.product">
+            <field name="name">Adjustment Product</field>
+            <field name="type">service</field>
+            <field name="default_code">MKT_ADJ_PROD</field>
+        </record>
+
+        <record id="shopify_discount" model="product.product">
+            <field name="name">Shopify Discount</field>
+            <field name="type">service</field>
+            <field name="default_code">shopify_discount</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_delivery" model="product.product">
+            <field name="name">Shopify Delivery</field>
+            <field name="type">service</field>
+            <field name="default_code">shopify_delivery</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_custom_line_product" model="product.product">
+            <field name="name">Shopify Custom Line Product</field>
+            <field name="type">consu</field>
+            <field name="default_code">shopify_custom_line</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_custom_storable_line_product" model="product.product">
+            <field name="name">Shopify Custom Storable Line Product</field>
+            <field name="is_storable" eval="True"/>
+            <field name="default_code">shopify_custom_storable_line</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_gift_card_product" model="product.product">
+            <field name="name">Shopify Gift Card Product</field>
+            <field name="type">service</field>
+            <field name="default_code">shopify_gift_card</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_tip_product" model="product.product">
+            <field name="name">Shopify Tip Product</field>
+            <field name="type">service</field>
+            <field name="default_code">shopify_tip</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="shopify_duties_product" model="product.product">
+            <field name="name">Shopify Duties Product</field>
+            <field name="type">service</field>
+            <field name="default_code">shopify_duties</field>
+            <field name="sale_ok" eval="True"/>
+            <field name="purchase_ok" eval="False"/>
+            <field name="list_price">0.0</field>
+            <field name="invoice_policy">order</field>
+        </record>
+
+        <record id="res_partner_category_shopify" model="res.partner.category">
+            <field name="name">Shopify</field>
+            <field name="color" eval="10"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="marketplace_log_view_form" model="ir.ui.view">
+            <field name="name">marketplace.log.from</field>
+            <field name="model">mk.log</field>
+            <field name="arch" type="xml">
+                <form string="Marketplace Operation Log" create="0" edit="0">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="mk_instance_id"/>
+                                <field name="operation_type"/>
+                            </group>
+                            <group>
+                                <field name="create_date"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Log Line">
+                                <field name="log_line_ids"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="marketplace_log_view_tree" model="ir.ui.view">
+            <field name="name">marketplace.log.list</field>
+            <field name="model">mk.log</field>
+            <field name="arch" type="xml">
+                <list string="Marketplace Operation Log" create="0" edit="0">
+                    <field name="name"/>
+                    <field name="write_date"/>
+                    <field name="mk_instance_id"/>
+                    <field name="operation_type"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="marketplace_log_view_search" model="ir.ui.view">
+            <field name="name">marketplace.log.search.view</field>
+            <field name="model">mk.log</field>
+            <field name="arch" type="xml">
+                <search string="Marketplace Operation Log">
+                    <field name="name" string="Name"/>
+                    <field name="mk_instance_id" string="Instance"/>
+                    <field name="operation_type" string="Operation Type"/>
+                    <field name="log_message" string="Log Message"/>
+                    <searchpanel>
+                        <field name="mk_instance_id" icon="fa-shopping-bag" enable_counters="1"/>
+                        <field name="operation_type" icon="fa-list" enable_counters="1"/>
+                    </searchpanel>
+                </search>
+            </field>
+        </record>
+
+        <record id="marketplace_log_line_view_form" model="ir.ui.view">
+            <field name="name">marketplace.log.line.from</field>
+            <field name="model">mk.log.line</field>
+            <field name="arch" type="xml">
+                <form string="Marketplace Operation Log Line" create="0" edit="0">
+                    <header>
+                    </header>
+                    <group>
+                    </group>
+                    <div class="oe_text_center" invisible="not log_message or state !='success'">
+                        <p>
+                            <strong>
+                                <field name="log_message" class="text-success"/>
+                            </strong>
+                        </p>
+                    </div>
+                    <field name="state" invisible="1"/>
+                    <div class="oe_text_center" invisible="not log_message or state !='error'">
+                        <p>
+                            <strong>
+                                <field name="log_message" class="text-danger"/>
+                            </strong>
+                        </p>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="marketplace_log_line_view_tree" model="ir.ui.view">
+            <field name="name">marketplace.log.line.list</field>
+            <field name="model">mk.log.line</field>
+            <field name="arch" type="xml">
+                <list decoration-danger="state == 'error'" decoration-success="state == 'success'" string="Marketplace Operation Log Line" create="0" edit="0">
+                    <field name="log_message"/>
+                    <field name="create_date"/>
+                    <field name="state"/>
+                    <field name="is_configure_workflow" column_invisible="True"/>
+                    <button name="do_configure_shopify_order_workflow" type="object" icon="fa-cog" title="Configure Workflow" aria-label="Configure Workflow" string="Configure Workflow" class="float-right"
+                            invisible="is_configure_workflow"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_marketplace_log" model="ir.actions.act_window">
+            <field name="name">Marketplace Logs</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.log</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <record id="action_marketplace_log_kanban" model="ir.actions.act_window">
+            <field name="name">Marketplace Logs</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.log</field>
+            <field name="view_mode">list,form</field>
+            <field name="domain">[('mk_instance_id', '=', active_id)]</field>
+        </record>
+    </data>
+</odoo>

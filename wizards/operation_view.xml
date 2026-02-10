@@ -1,0 +1,680 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <record id="mk_operation_add_to_listing" model="ir.ui.view">
+            <field name="name">mk.operation.add.to.listing.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <field name="mk_instance_ids" required="1" widget="many2many_tags" options='{"no_open": True, "no_create": True}'/>
+                    </group>
+                    <footer>
+                        <button string="Add to Listing" type="object" class="btn-primary" name="mk_add_to_listing"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_import_form_view" model="ir.ui.view">
+            <field name="name">mk.operation.import.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <field name="mk_instance_id" required="1" options='{"no_open": True, "no_create": True}'/>
+                        <field name="marketplace" invisible="1"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="import_customers" widget="boolean_toggle"/>
+                            <field name="import_products" widget="boolean_toggle"/>
+                            <field name="update_existing_product" invisible="not import_products" widget="boolean_toggle"/>
+                            <field name="update_product_price" invisible="not import_products or not update_existing_product" widget="boolean_toggle"/>
+                            <field name="mk_listing_id" invisible="not import_products"/>
+                            <field name="import_stock" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="import_orders" widget="boolean_toggle"/>
+                            <field name="from_date" invisible="not import_products" required="import_products"/>
+                            <field name="to_date" invisible="not import_products" required="import_products"/>
+                            <field name="mk_order_id" invisible="not import_products"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Import" type="object" class="btn-primary" name="do_import_operations"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_export_form_view" model="ir.ui.view">
+            <field name="name">mk.operation.export.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <field name="mk_instance_id" required="1" options='{"no_open": True, "no_create": True}'/>
+                        <field name="marketplace" invisible="1"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="is_export_products" widget="boolean_toggle"/>
+                            <field name="is_update_products" widget="boolean_toggle"/>
+                            <field name="is_set_price" widget="boolean_toggle" invisible="not is_export_products and not is_update_products"/>
+                            <field name="is_set_quantity" widget="boolean_toggle" invisible="not is_export_products and not is_update_products"/>
+                            <field name="is_set_images" widget="boolean_toggle" invisible="not is_export_products and not is_update_products"/>
+                            <field name="is_publish_in_store" widget="boolean_toggle" invisible="not is_export_products"/>
+                        </group>
+                        <group>
+                            <field name="is_update_order_status" widget="boolean_toggle"/>
+                            <field name="is_export_collection" invisible="marketplace != 'shopify'" widget="boolean_toggle"/>
+                            <field name="is_update_collection" invisible="marketplace != 'shopify'" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Export" type="object" class="btn-primary" name="do_export_operations"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_export_listing_to_mk_view" model="ir.ui.view">
+            <field name="name">mk.operation.export.listing.to.mk.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="is_set_price" widget="boolean_toggle"/>
+                            <field name="is_set_quantity" widget="boolean_toggle"/>
+                            <field name="is_set_images" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="is_publish_in_store" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Export Listing" type="object" class="btn-primary" name="export_listing_to_mk"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_update_listing_to_mk_view" model="ir.ui.view">
+            <field name="name">mk.operation.update.listing.to.mk.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="is_update_product" widget="boolean_toggle"/>
+                            <field name="is_set_price" widget="boolean_toggle"/>
+                            <field name="is_set_quantity" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="is_set_images" widget="boolean_toggle"/>
+                            <field name="is_publish_in_store" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <footer>
+                        <button string="Update Listing" type="object" class="btn-primary" name="update_listing_to_mk"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_form_view" model="ir.ui.view">
+            <field name="name">mk.operation.export.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <field name="mk_instance_id" required="1" options='{"no_open": True, "no_create": True}'/>
+                        <field name="marketplace" invisible="1"/>
+                    </group>
+                    <group name="marketplace_options">
+                    </group>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_marketplace_operation" model="ir.actions.act_window">
+            <field name="name">Perform Operation</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="context">{'default_mk_instance_id':active_id}</field>
+            <field name="view_id" ref="mk_operation_form_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="action_marketplace_export_operation" model="ir.actions.act_window">
+            <field name="name">Export Operation</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="context">{'default_mk_instance_id':active_id}</field>
+            <field name="view_id" ref="mk_operation_export_form_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="action_marketplace_import_operation" model="ir.actions.act_window">
+            <field name="name">Import Operation</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="context">{'default_mk_instance_id':active_id}</field>
+            <field name="view_id" ref="mk_operation_import_form_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="action_product_add_to_listing" model="ir.actions.act_window">
+            <field name="name">Add to Listing</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="binding_model_id" ref="model_product_template"/>
+            <field name="view_id" ref="mk_operation_add_to_listing"/>
+        </record>
+
+        <record id="action_product_export_to_marketplace" model="ir.actions.act_window">
+            <field name="name">Export New Products in Marketplace</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="context">{}</field>
+            <field name="view_id" ref="mk_operation_export_listing_to_mk_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="action_listing_update_to_marketplace" model="ir.actions.act_window">
+            <field name="name">Update Listing in Marketplace</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">mk.operation</field>
+            <field name="view_mode">form</field>
+            <field name="context">{}</field>
+            <field name="view_id" ref="mk_operation_update_listing_to_mk_view"/>
+            <field name="target">new</field>
+        </record>
+
+        <record id="action_listing_operation_to_marketplace" model="ir.actions.server">
+            <field name="name">Export/Update Listing in Marketplace</field>
+            <field name="type">ir.actions.server</field>
+            <field name="model_id" ref="model_mk_operation"/>
+            <field name="binding_model_id" ref="model_mk_listing"/>
+            <field name="binding_view_types">form</field>
+            <field name="state">code</field>
+            <field name="code">action = env['mk.listing'].action_open_listing_operation_view()</field>
+        </record>
+
+        <!-- Shopify-specific standalone views -->
+        <record id="mk_operation_export_listing_to_shopify_view" model="ir.ui.view">
+            <field name="name">mk.operation.export.listing.to.shopify.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="is_set_price" widget="boolean_toggle"/>
+                            <field name="is_set_quantity" widget="boolean_toggle"/>
+                            <field name="is_set_images" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="shopify_sales_channel_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="is_publish_or_unpublish" widget="boolean_toggle" invisible="True"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-danger" role="alert">
+                        <h4 class="alert alert-heading" role="alert"><strong>Notes</strong></h4>
+                        <p colspan="2" class="my-0">
+                            <strong>
+                                <ol>
+                                    <li>
+                                        Limit of 80 products can be handled at a time.
+                                    </li>
+                                    <li>
+                                        Already exported product will be skipped.
+                                    </li>
+                                </ol>
+                            </strong>
+                        </p>
+                    </div>
+                    <footer>
+                        <button string="Export Listing" type="object" class="btn-primary" name="export_listing_to_mk" icon="fa-cloud-upload"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel" icon="fa-close"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="mk_operation_update_listing_to_shopify_view" model="ir.ui.view">
+            <field name="name">mk.operation.update.listing.shopify.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="is_update_product" widget="boolean_toggle"/>
+                            <field name="is_set_price" widget="boolean_toggle"/>
+                            <field name="is_set_quantity" widget="boolean_toggle"/>
+                        </group>
+                        <group>
+                            <field name="is_set_images" widget="boolean_toggle"/>
+                            <field name="shopify_sales_channel_ids" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="is_publish_or_unpublish" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <p class="alert alert-warning" role="alert" invisible="not is_set_images"
+                       style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                If there are no images in the Listings then any existing images will be removed this from the Shopify Products.
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Update Listing to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="not is_update_product" style="border-radius: 1em;">
+                        <h3>Update Detail:</h3>
+                        <ul>
+                            <li>
+                                It will update the following listings details to the Shopify.
+                                <strong>Description, Name, Tags, Product Category, Product Type, Vendor, Weight, Weight Unit, Internal Reference, Charge tax on this variant,
+                                    Barcode, Track quantity, Continue selling when out of stock, Attributes and its Attribute Value.</strong>
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/product_update.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Export Inventory to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="not is_set_quantity" style="border-radius: 1em;">
+                        <h3>Set Quantity:</h3>
+                        <ul>
+                            <li>
+                                This feature update inventory to Shopify location for a specific Shopify store.
+                            </li>
+                            <li>
+                                Inventory will be updated in Shopify based on configured location in the Instance configuration under <strong> Marketplace > Shopify > Locations > Stock
+                                Location Field. </strong>
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/export_inventory.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                     <!--Information regarding Update Salse Channels to Shopify-->
+                    <p class="alert alert-warning" role="alert" style="border-radius: 1em;">
+                        <h3>Update Sales Channels:</h3>
+                        <ul>
+                            <li>
+                                When sales channels are selected and the <strong>Publish/Unpublish</strong> button is enabled, the listings will be published only to the selected channels, without removing them from any previously published channels.
+                            </li>
+                            <li>
+                                When sales channels are selected and the <strong>Publish/Unpublish</strong> button is disabled, the listings will be unpublished only from the selected channels, without affecting other active channels.
+                            </li>
+                            <li>
+                                Listings where the corresponding product is in <strong>Draft</strong> or <strong>Archived</strong> state will not be published or unpublished.
+                            </li>
+                        </ul>
+                    </p>
+                    <footer>
+                        <button string="Update Listing" type="object" class="btn-primary" name="update_listing_to_mk" icon="fa-edit"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel" icon="fa-close"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="shopify_mk_operation_form_view" model="ir.ui.view">
+            <field name="name">mk.operation.shopify.export.form.view</field>
+            <field name="model">mk.operation</field>
+            <field name="arch" type="xml">
+                <form>
+                    <group>
+                        <group>
+                            <field name="mk_instance_id" required="1" options='{"no_open": True, "no_create": True}' readonly="1"/>
+                            <field name="marketplace" invisible="1"/>
+                            <field name="shopify_operations" widget="radio" options="{'horizontal':True}"/>
+                        </group>
+                        <group></group>
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="shopify_import_operations" invisible="shopify_operations != 'import'" widget="radio"/>
+                            <field name="shopify_export_operations" invisible="shopify_operations != 'export'" widget="radio"/>
+
+                            <!--Fields for import order operations-->
+                            <label for="from_date" string="Date Range" invisible="shopify_import_operations != 'import_orders' or shopify_operations != 'import'"/>
+                            <div class="o_row" invisible="shopify_import_operations != 'import_orders' or shopify_operations != 'import'">
+                                <field name="from_date" widget="daterange" nolabel="1" class="oe_inline" options="{'end_date_field': 'to_date'}"
+                                       required="shopify_import_operations == 'import_orders' or shopify_operations == 'import'"/>
+                                <field name="to_date" invisible="1"/>
+                            </div>
+                            <field name="mk_order_id" placeholder="5869502038181, 9869502038181" invisible="shopify_import_operations != 'import_orders' or shopify_operations != 'import'"/>
+
+                            <!--Fields for import listing operations-->
+                            <label for="from_listing_date" string="Date Range" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'"/>
+                            <div class="o_row" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'">
+                                <field name="from_listing_date" widget="daterange" nolabel="1" class="oe_inline" options="{'end_date_field': 'to_listing_date'}"/>
+                                <field name="to_listing_date" invisible="1"/>
+                            </div>
+                            <field name="import_date_based_on" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'"/>
+                            <field name="mk_listing_id" placeholder="5869502038181, 9869502038181"
+                                   invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'"/>
+
+                            <!--Fields for import payout report operations-->
+                            <label for="from_payout_date" string="Date Range" invisible="shopify_import_operations != 'import_payout_report' or shopify_operations != 'import'"/>
+                            <div class="o_row" invisible="shopify_import_operations != 'import_payout_report' or shopify_operations != 'import'">
+                                <field name="from_payout_date" widget="daterange" nolabel="1" class="oe_inline" options="{'end_date_field': 'to_payout_date'}"
+                                       required="shopify_import_operations == 'import_payout_report' or shopify_operations == 'import'"/>
+                                <field name="to_payout_date" invisible="1"/>
+                            </div>
+
+                             <!--Fields for import customer operations-->
+                            <field name="mk_customer_id" placeholder="5869502038181, 9869502038181" invisible="shopify_import_operations != 'import_customers' or shopify_operations != 'import'"/>
+                        </group>
+                        <group>
+                            <field name="shopify_import_draft_products" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'" widget="boolean_toggle"/>
+                            <field name="update_existing_product" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'" widget="boolean_toggle"/>
+                            <field name="update_product_price" invisible="not update_existing_product or shopify_import_operations != 'import_listings' or shopify_operations != 'import'"
+                                   widget="boolean_toggle"/>
+                            <field name="is_publish_or_unpublish" widget="boolean_toggle" invisible="True"/>
+                            <field name="shopify_sales_channel_ids" invisible="shopify_export_operations != 'export_listings' or shopify_operations != 'export'" widget="many2many_tags" options="{'no_create': True, 'no_open': True}"/>
+                        </group>
+                    </group>
+
+                    <field name="restricted_operation" invisible="1"/>
+                    <field name="cron_message" invisible="1"/>
+                    <p class="alert alert-danger" style="border-radius: 1em;" role="alert" invisible="not restricted_operation or  not cron_message">
+                        <b>
+                            <field name="cron_message" readonly="1"/>
+                        </b>
+                    </p>
+
+                    <!--Information regarding Customer Import-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_import_operations !=  'import_customers' or shopify_operations != 'import'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will fetch customers data from Shopify and create <strong>Customer Queue Jobs</strong> in Odoo. <strong>Marketplace > Queues</strong>.
+                            </li>
+                            <li>
+                                Customer Queue Jobs are processed automatically at certain time interval and Customers will be created in Odoo.
+                            </li>
+                            <li>
+                                Customers will be import after date configured under <strong>Last Customer Imported On</strong> field in the instance.
+                            </li>
+                            <li>
+                                If <strong>Last Customer Imported On</strong> date not set in the instance then it will fetch all the customers from Shopify.
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/customer_management/customer_import.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Order Import-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_import_operations != 'import_orders' or shopify_operations != 'import'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will fetch orders data from Shopify and create <strong>Order Queue Jobs</strong> in Odoo. <strong>Marketplace > Queues</strong>.
+                            </li>
+                            <li>
+                                Order Queue Jobs are processed automatically at a certain time interval and orders will be created in Odoo.
+                            </li>
+                            <li>
+                                The orders corresponding to the dates specified in the <strong>Date Range</strong> fields will be retrieved from Shopify.
+                            </li>
+                            <li>
+                                This will import orders that were created after a specific date, as set in the configuration under <strong>Marketplace > Configuration > Instance > Last Order
+                                Imported On.</strong>
+                            </li>
+                            <li>
+                                Orders will be only imported by their fulfillment status. You can configure Fulfillment Status here <strong>Marketplace > Configuration > Instance >
+                                Fulfillment Status </strong> (located under Orders tab).
+                            </li>
+                            <li>
+                                If order is partially or fully refunded in Shopify and Order workflow is set to validate invoice then credit notes are also created in Odoo.
+                            </li>
+                            <li>
+                                You can import multiple orders by separating the IDs with a comma (','). For example: <strong>5869502038181, 9869502038181, 4586950203818.</strong>
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/order_management/order_import.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Listing Import-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_import_operations != 'import_listings' or shopify_operations != 'import'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will fetch active listing's from Shopify and create <strong>Product Queue Jobs</strong> in Odoo. <strong>Marketplace > Queues</strong>
+                            </li>
+                            <li>
+                                Products Queue Jobs are processed automatically at a certain time interval and Listings will be created in Odoo.
+                            </li>
+                            <li>
+                                Products corresponding to the dates specified in the <strong>Date Range</strong> fields will be retrieved from Shopify.
+                            </li>
+                            <li>
+                                You can choose <strong>Update/Create Date</strong> based on which date you want to import listings to Odoo.
+                            </li>
+                            <li>
+                                If you want to import only draft listings, you can use the <strong>Import Only Draft Products?</strong> option.
+                            </li>
+                            <li>
+                                If you want to update already imported listings then enable <strong>Update Existing Listing?</strong>.
+                            </li>
+                            <li>
+                                If you want to update price enable <strong>Update Price?</strong>. <strong>Note:</strong> Price will be updated in instance's pricelist.
+                            </li>
+                            <li>
+                                You can import multiple records using by giving <strong>comma ' , '</strong> between ids. <strong>Exp. 5869502038181, 9869502038181,
+                                4586950203818</strong>
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/product_import.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Collection Import-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_import_operations != 'import_collections' or shopify_operations != 'import'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                Make sure you import all <b>Listings</b> before <b>Import Collections</b>.
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Inventory Import-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_import_operations != 'import_stock' or shopify_operations != 'import'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                While importing inventory from Shopify to Odoo we are only import products with Tracking field set to <strong>No Tracking</strong> in Odoo.
+                            </li>
+                            <li>
+                                Make sure you enable <b>Enable Import/Export Stock?</b> option under<strong> Marketplace > Shopify > Locations</strong>
+                            </li>
+                            <li>
+                                Inventory will be imported based on Location configured under<strong> Marketplace > Shopify > Locations > Stock Location Field.</strong>
+                            </li>
+                            <li>
+                                Import Inventory will create <strong> Inventory Adjustment</strong> for each location. You can locate Inventory Adjustment from <strong> Inventory >
+                                Operations > Inventory Adjustment.</strong>
+                            </li>
+                            <li>
+                                If <strong>Validate Inventory Adjustment?</strong> configuration is enabled under Instance setting, the system will automatically apply the
+                                inventory changes. Otherwise, you will need to manually process the inventory adjustment record in order for the stock changes to take effect.
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/import_inventory.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Update Listing to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'update_listings' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                It will update following listings details to the Shopify.
+                                <strong>Description, Name, Tags, Product Category, Product Type, Vendor, Weight, Weight Unit, Internal Reference, Charge tax on this variant, Barcode, Track quantity,
+                                    Continue selling when out of stock, Attributes and its Attribute Value.</strong>
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/product_update.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Update Listing price to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'update_prices' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will allow the updating of the price of the listings to Shopify.
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Export Inventory to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'update_stock' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This feature update inventory to Shopify location for a specific Shopify store.
+                            </li>
+                            <li>
+                                Inventory will be updated in Shopify based on configured location in the Instance configuration under <strong> Marketplace > Shopify > Locations > Stock
+                                Location Field. </strong>
+                            </li>
+                            <li>
+                                Inventory will be exported based on the date configured under <strong>Last Stock Exported On</strong> field for the instance.
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/export_inventory.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Update Order status to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'update_order_status' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This feature update Fulfillment detail with Tracking Number to Shopify.
+                            </li>
+                            <li>
+                                Only validated Delivery Orders will be going to update in Shopify.
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/order_management/update_order_status.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Export Listing to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'export_listings' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                With Export Listings, you can export your listings to Shopify, including all information such as pricing, inventory, and images.
+                            </li>
+                            <li>
+                                Select the sales channels where you want your listings to be published.
+                            </li>
+                            <li>
+                                Listings where the corresponding product is in Draft or Archived state will not be published or unpublished.
+                            </li>
+                            <li>
+                                For additional information, please refer to the
+                                <a href='https://docs.valutoria.com/applications/shopify/product_management/product_export.html'
+                                   target="_blank">
+                                    documentation.
+                                </a>
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Export Collection to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'export_collections' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will allow to Export Collection to Shopify.
+                            </li>
+                        </ul>
+                    </p>
+
+                    <!--Information regarding Update Collection to Shopify-->
+                    <p class="alert alert-warning" role="alert" invisible="shopify_export_operations != 'update_collections' or shopify_operations != 'export'" style="border-radius: 1em;">
+                        <h3>Information:</h3>
+                        <ul>
+                            <li>
+                                This will allow to Update Collection to Shopify.
+                            </li>
+                        </ul>
+                    </p>
+
+                    <footer>
+                        <button string="Process" invisible="restricted_operation" type="object" class="btn-primary" name="do_shopify_operations" icon="fa-exchange"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel" icon="fa-close"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+    </data>
+</odoo>
